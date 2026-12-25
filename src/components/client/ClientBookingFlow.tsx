@@ -211,7 +211,7 @@ export const ClientBookingFlow: React.FC = () => {
       </div>
 
       {/* Booking Container */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 -mt-4">
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 -mt-4">
         {/* Step Indicator (1 to 4) */}
         {step < 5 && (
           <div className="bg-stone-900 border border-stone-800 rounded-2xl p-3 sm:p-4 mb-6 shadow-xl">

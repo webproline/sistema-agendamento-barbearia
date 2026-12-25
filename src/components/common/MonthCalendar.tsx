@@ -54,7 +54,7 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <h3 className="font-semibold capitalize text-white">
+        <h3 className="font-semibold text-white first-letter:uppercase">
           {visibleMonth.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' })}
         </h3>
         <button

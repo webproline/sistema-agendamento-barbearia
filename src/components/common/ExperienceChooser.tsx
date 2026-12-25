@@ -44,7 +44,7 @@ const ManagementPreview = () => (
   <div className="relative flex h-full items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_80%_20%,rgba(245,158,11,0.12),transparent_50%),linear-gradient(135deg,#1c1917,#0c0a09)] p-5 sm:p-7">
     <div className="w-full rounded-xl border border-stone-700 bg-stone-950/95 p-3 shadow-2xl shadow-black/60 transition-transform duration-500 group-hover:-translate-y-1">
       <div className="mb-3 flex items-center justify-between border-b border-stone-800 pb-2.5">
-        <div className="flex items-center gap-2"><div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/15 text-amber-400"><LayoutDashboard className="h-3.5 w-3.5" /></div><div><p className="text-[9px] font-bold text-white">Agenda da equipa</p><p className="text-[7px] text-stone-500">Quarta-feira, 14 de maio</p></div></div>
+        <div className="flex items-center gap-2"><div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/15 text-amber-400"><LayoutDashboard className="h-3.5 w-3.5" /></div><div><p className="text-[9px] font-bold text-white">Agenda da equipa</p><p className="text-[7px] text-stone-500">Dados de exemplo</p></div></div>
         <span className="rounded-md bg-amber-500 px-2 py-1 text-[7px] font-bold text-stone-950">+ Marcação</span>
       </div>
       <div className="mb-1 grid grid-cols-[42px_repeat(4,minmax(0,1fr))] gap-1 text-center">

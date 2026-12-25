@@ -1,8 +1,0 @@
-{
-  "name": "Sistema de Agendamento e Gestão para Barbearias - Demonstração",
-  "description": "Demonstração com dados fictícios de uma plataforma de agendamento online e gestão para barbearias: marcação autónoma de serviços, agenda para PC e telemóvel e mensagens de lembrete prontas a enviar por WhatsApp.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}

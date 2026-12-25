@@ -5,11 +5,12 @@ export function formatDatePT(dateStr: string): string {
   if (!dateStr) return '';
   const [year, month, day] = dateStr.split('-').map(Number);
   const date = new Date(year, month - 1, day);
-  return date.toLocaleDateString('pt-PT', {
+  const text = date.toLocaleDateString('pt-PT', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   });
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function formatDateShortPT(dateStr: string): string {

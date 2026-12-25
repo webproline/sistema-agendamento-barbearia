@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useBarbershop } from '../../context/BarbershopContext';
 import {
   formatDatePT,
@@ -52,9 +52,26 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
   for (let min = 9 * 60; min <= 19.5 * 60; min += 30) {
     timeSlots.push(minutesToTime(min));
   }
-  const timelineSlotHeight = 112;
+  const timelineSlotHeight = 124;
 
   const todayStr = getTodayDateString();
+
+  // Abre a grelha na primeira marcação do dia, em vez de horas vazias
+  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    const starts = dayAppointments
+      .filter(a => a.status !== 'cancelado')
+      .map(a => timeToMinutes(a.time))
+      .sort((a, b) => a - b);
+    el.scrollTop = starts.length
+      ? Math.max(0, ((starts[0] - 9 * 60) / 30 - 0.4) * timelineSlotHeight)
+      : 0;
+  }, [selectedDate, viewMode, appointments.length]);
+
+  const statusLabel = (s: string) =>
+    ({ concluido: 'Concluído', faltou: 'Faltou', cancelado: 'Cancelado' } as Record<string, string>)[s] ?? 'Agendado';
 
   return (
     <div className="space-y-4">
@@ -105,7 +122,7 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
 
         {/* Current date title & quick stats */}
         <div className="text-center md:text-left">
-          <h2 className="font-display text-lg font-bold text-white capitalize">
+          <h2 className="font-display text-lg font-bold text-white">
             {formatDatePT(selectedDate)}
           </h2>
           <div className="flex items-center gap-2 text-xs text-stone-400 mt-0.5 justify-center md:justify-start">
@@ -147,7 +164,7 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
         <aside className="lg:sticky lg:top-24">
           <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-stone-400">Calendário mensal</h2>
           <MonthCalendar
@@ -161,9 +178,10 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
           <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-stone-400">Marcações do dia</h2>
           {/* VIEW 1: Barbershop Columns Timeline */}
           {viewMode === 'columns' ? (
-        <div className="bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden shadow-2xl">
+        <div className="bg-stone-900 border border-stone-800 rounded-2xl overflow-x-auto shadow-2xl">
+          <div className="min-w-[700px]">
           {/* Barber Column Headers */}
-          <div className="grid grid-cols-[70px_repeat(3,minmax(260px,1fr))] border-b border-stone-800 bg-stone-950/80 sticky top-0 z-20 overflow-x-auto">
+          <div className="grid grid-cols-[70px_repeat(3,minmax(210px,1fr))] border-b border-stone-800 bg-stone-950/80">
             <div className="p-3 text-[11px] font-mono text-stone-500 flex items-center justify-center border-r border-stone-800">
               HORA
             </div>
@@ -201,12 +219,13 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
           </div>
 
           {/* Time Slots Table */}
-          <div className="overflow-x-auto max-h-[720px] overflow-y-auto divide-y divide-stone-800/60">
+          <div ref={gridRef} className="max-h-[720px] overflow-y-auto divide-y divide-stone-800/60">
             {timeSlots.map(time => {
               return (
                 <div
                   key={time}
-                  className="grid grid-cols-[70px_repeat(3,minmax(260px,1fr))] h-[112px]"
+                  style={{ height: timelineSlotHeight }}
+                  className="grid grid-cols-[70px_repeat(3,minmax(210px,1fr))]"
                 >
                   {/* Time label */}
                   <div className="p-2 border-r border-stone-800/80 bg-stone-950/40 text-[11px] font-mono font-medium text-stone-400 flex items-start justify-center pt-3">
@@ -224,7 +243,7 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
                       ? Math.max(
                           timelineSlotHeight,
                           (targetApp.durationMin / 30) * timelineSlotHeight
-                        ) - 12
+                        ) - 8
                       : undefined;
 
                     // Check if it's during lunch
@@ -246,13 +265,13 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
                           <div
                             style={{
                               position: 'absolute',
-                              top: '6px',
+                              top: '4px',
                               left: '6px',
                               right: '6px',
                               height: `${appointmentHeight}px`,
                               zIndex: 10,
                             }}
-                            className={`p-2.5 rounded-xl border transition-all text-xs flex flex-col justify-between h-full overflow-hidden shadow-md ${
+                            className={`p-2 rounded-xl border transition-all text-xs flex flex-col justify-between h-full overflow-hidden shadow-md ${
                               targetApp.status === 'concluido'
                                 ? 'bg-stone-950 border-emerald-600/40 text-stone-300'
                                 : targetApp.status === 'faltou'
@@ -279,7 +298,7 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
                                   .join(', ')}
                               </div>
 
-                              <div className="flex items-center gap-2 mt-1.5 text-[10px]">
+                              <div className="flex items-center gap-2 mt-1 text-[10px]">
                                 <span className="text-stone-400 flex items-center gap-1 font-mono">
                                   <Phone className="w-2.5 h-2.5 text-stone-500" />
                                   {targetApp.clientPhone}
@@ -292,7 +311,7 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
                             </div>
 
                             {/* Status & Quick Action Buttons */}
-                            <div className="mt-2.5 pt-2 border-t border-stone-800/60 flex items-center justify-between gap-1">
+                            <div className="mt-1.5 pt-1.5 border-t border-stone-800/60 flex items-center justify-between gap-1">
                               <div className="flex items-center gap-1">
                                 {targetApp.status === 'concluido' ? (
                                   <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
@@ -316,9 +335,9 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
                                   <button
                                     onClick={() => updateAppointmentStatus(targetApp.id, 'faltou')}
                                     className="px-1.5 py-0.5 text-[10px] text-stone-400 hover:text-red-400 hover:bg-red-950/40 rounded transition-colors"
-                                    title="Registar Falta (No-Show)"
+                                    title="Registar que o cliente não compareceu"
                                   >
-                                    Falta
+                                    Faltou
                                   </button>
                                 )}
                               </div>
@@ -364,6 +383,7 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
               );
             })}
           </div>
+          </div>
         </div>
           ) : (
         /* VIEW 2: List View */
@@ -404,7 +424,7 @@ export const DailyTimelineView: React.FC<DailyTimelineViewProps> = ({
                               ? 'bg-red-950 text-red-400'
                               : 'bg-stone-800 text-stone-300'
                           }`}>
-                            {app.status.toUpperCase()}
+                            {statusLabel(app.status)}
                           </span>
                         </div>
 
